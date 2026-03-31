@@ -1,0 +1,575 @@
+/* ═══════════════════════════════════════════════════════════
+   WORD BREAKER — styles.css
+   Theme: Dark Aurora — deep space background, neon mint and
+   violet accents, glassmorphism cards, bold typography.
+═══════════════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;600;700&display=swap');
+
+/* ── CSS Variables ──────────────────────────────────────────
+   Change values here to restyle the whole game at once. */
+:root {
+  --bg:           #080b14;                  /* deep space background */
+  --card:         rgba(255,255,255,0.04);   /* frosted glass card fill */
+  --card-border:  rgba(255,255,255,0.09);   /* glass card border */
+  --mint:         #2effa0;                  /* neon green — correct guesses */
+  --violet:       #a78bfa;                  /* purple — UI highlights */
+  --coral:        #ff6b7a;                  /* red — wrong guesses / lose */
+  --text:         #e8eaf6;                  /* near-white main text */
+  --muted:        #4a5070;                  /* dim grey for labels */
+  --tile-hidden:  rgba(255,255,255,0.05);   /* unrevealed letter tile */
+  --tile-shown:   rgba(46,255,160,0.12);    /* revealed letter tile */
+  --key-bg:       rgba(255,255,255,0.06);   /* keyboard key background */
+  --key-hover:    rgba(167,139,250,0.18);   /* key hover tint */
+  --transition:   all 0.2s ease;
+}
+
+/* ── Reset ──────────────────────────────────────────────────
+   box-sizing: border-box so padding is included in widths.
+   Outfit is a clean modern sans used for all body text. */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Outfit', sans-serif;
+}
+
+/* ── Body ───────────────────────────────────────────────────
+   Full dark background. Two aurora glow orbs are created via
+   ::before (mint, top-left) and ::after (violet, bottom-right).
+   They stay fixed behind everything with z-index: 0. */
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  height: 100vh;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Top-left mint aurora orb */
+body::before {
+  content: '';
+  position: fixed;
+  top: -15%;
+  left: -10%;
+  width: 520px;
+  height: 520px;
+  background: radial-gradient(circle, rgba(46,255,160,0.1) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Bottom-right violet aurora orb */
+body::after {
+  content: '';
+  position: fixed;
+  bottom: -15%;
+  right: -10%;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(167,139,250,0.1) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Main container ─────────────────────────────────────────
+   Centred column holding all game sections. z-index: 1 keeps
+   it above the aurora orbs in the background. */
+.main-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  align-items: center;
+  height: 100%;
+  max-height: 900px;
+  width: min(780px, 96vw);
+  margin: 0 auto;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+
+/* Uniform padding for each section block */
+.section {
+  width: 100%;
+  padding: 6px 14px;
+}
+
+/* Remove default list styling */
+li, ol, ul {
+  padding: 0;
+  list-style: none;
+  display: inline-block;
+}
+
+/* ── Banner ─────────────────────────────────────────────────
+   Top strip during gameplay: game logo left, lives right. */
+#banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--card-border);
+}
+
+/* Game logo in the banner — gradient text using Bebas Neue */
+.header {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 30px;
+  letter-spacing: 4px;
+  background: linear-gradient(120deg, var(--mint), var(--violet));
+  -webkit-background-clip: text;   /* clip gradient to text shape */
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── Hint bar ───────────────────────────────────────────────
+   Shows phrase category and letter count in small muted text. */
+#hint-bar {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+/* The actual value (e.g. "Proverbs") in violet */
+.hint-label strong { color: var(--violet); font-weight: 600; }
+
+/* ── Progress bar ───────────────────────────────────────────
+   Thin glowing bar. JS animates the inner width 0% → 100%. */
+#progress-section {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 20px;
+}
+#progress-bar-outer {
+  flex: 1;
+  height: 4px;
+  background: var(--card-border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+#progress-bar-inner {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--mint), var(--violet));
+  border-radius: 2px;
+  transition: width 0.5s ease;
+  box-shadow: 0 0 8px rgba(46,255,160,0.45); /* neon glow on the bar */
+}
+#progress-pct {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--mint);
+  min-width: 34px;
+  text-align: right;
+}
+
+/* ── Phrase box ─────────────────────────────────────────────
+   Frosted glass card containing all the letter tiles. */
+#phrase {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  padding: 28px 16px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* Flex wrap so long phrases break onto a second line */
+#phrase ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 0;
+}
+
+#phrase ul li { margin-top: 4px; }
+
+/* ── Letter tile — hidden state ─────────────────────────────
+   Dark frosted square. color: transparent hides the letter
+   until JS adds the .show class. */
+.letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 58px;
+  font-size: 21px;
+  font-weight: 700;
+  color: transparent;
+  background: var(--tile-hidden);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  position: relative;
+  transition: background 0.3s, color 0.3s, transform 0.2s;
+}
+
+/* Subtle bottom underline on each hidden tile */
+.letter::after {
+  content: '';
+  position: absolute;
+  bottom: 8px;
+  left: 10px;
+  right: 10px;
+  height: 2px;
+  background: var(--muted);
+  border-radius: 1px;
+  opacity: 0.35;
+}
+
+/* Word gap — invisible spacer */
+.space {
+  display: inline-block;
+  width: 18px;
+  height: 58px;
+}
+
+/* ── Letter tile — revealed state ───────────────────────────
+   JS adds .show on a correct guess. Tile glows mint green
+   and the letter pops in with a bouncy 3D flip. */
+.show {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 58px;
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--mint);
+  background: var(--tile-shown);
+  border: 1px solid rgba(46,255,160,0.3);
+  border-radius: 12px;
+  box-shadow: 0 0 20px rgba(46,255,160,0.15);
+  animation: revealLetter 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* Bouncy flip-in when a letter is revealed */
+@keyframes revealLetter {
+  0%   { transform: rotateY(90deg) scale(0.7); opacity: 0; }
+  60%  { transform: rotateY(-8deg) scale(1.06); }
+  100% { transform: rotateY(0deg) scale(1);    opacity: 1; }
+}
+
+/* ── Keyboard ───────────────────────────────────────────────
+   Glass card with three rows of letter keys. */
+#qwerty {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  padding: 16px 10px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.keyrow {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin-bottom: 5px;
+}
+.keyrow:last-child { margin-bottom: 0; }
+
+/* ── Key — default state ────────────────────────────────────
+   Dark glass square. Uppercase letter in the centre. */
+button.key {
+  width: 46px;
+  height: 46px;
+  margin: 0;
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  background: var(--key-bg);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+/* Hover — violet tint, lifts 3px, glows */
+button.key:hover:not(:disabled) {
+  background: var(--key-hover);
+  border-color: rgba(167,139,250,0.45);
+  color: var(--violet);
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(167,139,250,0.2);
+}
+
+/* Correct guess — mint green highlight */
+button.key.chosen {
+  background: rgba(46,255,160,0.12);
+  border-color: rgba(46,255,160,0.35);
+  color: var(--mint);
+  cursor: not-allowed;
+}
+
+/* Wrong guess — coral red highlight */
+button.key.wrong {
+  background: rgba(255,107,122,0.12);
+  border-color: rgba(255,107,122,0.35);
+  color: var(--coral);
+  cursor: not-allowed;
+}
+
+/* Used key fades slightly */
+button.key:disabled { opacity: 0.4; }
+
+/* ── Scoreboard hearts ──────────────────────────────────────
+   5 heart images. JS swaps src between liveHeart/lostHeart. */
+#scoreboard ol {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 0;
+}
+
+.tries img {
+  height: 30px;
+  width: 26px;
+  filter: drop-shadow(0 0 6px rgba(46,255,160,0.5));
+  transition: filter 0.4s, transform 0.3s;
+}
+
+/* Lost hearts desaturate and shrink */
+.tries img[src*="lost"] {
+  filter: grayscale(1) opacity(0.25);
+  transform: scale(0.85);
+}
+
+/* ── Start / Reset button ───────────────────────────────────
+   Neon mint pill on the overlay. */
+#btn__reset {
+  background: linear-gradient(135deg, var(--mint), #00d688);
+  color: #051a10;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  border-radius: 50px;
+  padding: 16px 52px;
+  border: none;
+  cursor: pointer;
+  position: relative;
+  z-index: 2;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+#btn__reset:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 40px rgba(46,255,160,0.35);
+}
+#btn__reset:active { transform: translateY(-1px); }
+
+/* ── Shake animation ────────────────────────────────────────
+   Jolts the phrase box left-right on a wrong guess. */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%       { transform: translateX(-7px); }
+  40%       { transform: translateX(7px); }
+  60%       { transform: translateX(-4px); }
+  80%       { transform: translateX(4px); }
+}
+.shake { animation: shake 0.4s ease; }
+
+/* ── Floating feedback text ─────────────────────────────────
+   "✓ Correct!" or "✗ Wrong!" floats up from the pressed key.
+   JS creates and removes these elements automatically. */
+.float-feedback {
+  position: fixed;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  pointer-events: none;
+  z-index: 999;
+  animation: floatUp 1s ease forwards;
+}
+@keyframes floatUp {
+  0%   { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-55px) scale(0.8); }
+}
+
+/* ══════════════════════════════════════════════════════════
+   OVERLAY — Start / Win / Lose full-screen splash panel
+══════════════════════════════════════════════════════════ */
+
+#overlay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: fixed;
+  inset: 0;                  /* covers the whole screen */
+  color: var(--text);
+  text-align: center;
+  overflow: hidden;
+  z-index: 100;
+  transition: opacity 0.4s ease;
+}
+
+/* Start = deep space dark */
+.start { background: #080b14; }
+
+/* Win = very dark green with a subtle mint aurora blob */
+.win   { background: #060f0a; }
+.win::before {
+  content: '';
+  position: absolute;
+  top: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 500px;
+  height: 300px;
+  background: radial-gradient(ellipse, rgba(46,255,160,0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* Lose = very dark red with a subtle coral aurora blob */
+.lose  { background: #100507; }
+.lose::before {
+  content: '';
+  position: absolute;
+  top: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 500px;
+  height: 300px;
+  background: radial-gradient(ellipse, rgba(255,107,122,0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* ── Star field background ──────────────────────────────────
+   Lots of tiny radial dots scattered around the overlay,
+   drifting slowly upward for a space atmosphere feel. */
+.overlay-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 8%  12%, rgba(255,255,255,0.8) 0%, transparent 100%),
+    radial-gradient(1px 1px at 22% 38%, rgba(255,255,255,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 40% 8%,  rgba(255,255,255,0.7) 0%, transparent 100%),
+    radial-gradient(1px 1px at 58% 50%, rgba(255,255,255,0.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 73% 22%, rgba(255,255,255,0.7) 0%, transparent 100%),
+    radial-gradient(1px 1px at 88% 65%, rgba(255,255,255,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 18% 72%, rgba(255,255,255,0.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 50% 85%, rgba(255,255,255,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 92% 42%, rgba(255,255,255,0.5) 0%, transparent 100%),
+    radial-gradient(2px 2px at 35% 60%, rgba(167,139,250,0.6) 0%, transparent 100%),
+    radial-gradient(2px 2px at 78% 75%, rgba(46,255,160,0.5)  0%, transparent 100%),
+    radial-gradient(2px 2px at 12% 48%, rgba(46,255,160,0.4)  0%, transparent 100%),
+    radial-gradient(2px 2px at 65% 30%, rgba(167,139,250,0.5) 0%, transparent 100%);
+  animation: starDrift 25s linear infinite;
+  pointer-events: none;
+}
+@keyframes starDrift {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-80px); }
+}
+
+/* ── Corner brackets ────────────────────────────────────────
+   Decorative L-shaped corners in each corner of the overlay. */
+.corner {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  border-style: solid;
+  border-color: rgba(167,139,250,0.35);
+}
+.corner.tl { top: 24px;    left: 24px;  border-width: 2px 0 0 2px; }
+.corner.tr { top: 24px;    right: 24px; border-width: 2px 2px 0 0; }
+.corner.bl { bottom: 24px; left: 24px;  border-width: 0 0 2px 2px; }
+.corner.br { bottom: 24px; right: 24px; border-width: 0 2px 2px 0; }
+
+/* ── Badge above the title ──────────────────────────────────
+   A small violet pill label: "✦ WORD GAME ✦" */
+.overlay-badge {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  color: var(--violet);
+  border: 1px solid rgba(167,139,250,0.3);
+  background: rgba(167,139,250,0.07);
+  padding: 6px 22px;
+  border-radius: 50px;
+  margin-bottom: 22px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Main title ─────────────────────────────────────────────
+   Huge Bebas Neue font with a 3-colour gradient:
+   white → mint → violet, applied only to the text characters. */
+.title {
+  font-family: 'Bebas Neue', cursive;
+  font-size: clamp(80px, 18vw, 144px);
+  line-height: 0.84;
+  letter-spacing: 8px;
+  background: linear-gradient(155deg, #ffffff 20%, var(--mint) 55%, var(--violet) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 18px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Tagline ────────────────────────────────────────────────
+   Small muted line below the title on the start screen. */
+.overlay-tagline {
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 44px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Win/lose result message ────────────────────────────────
+   JS fills this with the outcome text. */
+#game-over-message {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--text);
+  margin-bottom: 32px;
+  position: relative;
+  z-index: 1;
+  max-width: 400px;
+}
+
+/* ── Hint below start button ────────────────────────────────
+   "Guess letters to reveal the hidden phrase" */
+.overlay-hint {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-top: 20px;
+  position: relative;
+  z-index: 1;
+}
+
+/* Hide tagline + hint on the result screens */
+.win  .overlay-tagline, .win  .overlay-hint,
+.lose .overlay-tagline, .lose .overlay-hint { display: none; }
+
+/* ── Responsive: small screens ──────────────────────────────
+   Shrink keys and tiles on narrow viewports. */
+@media (max-width: 540px) {
+  button.key     { width: 33px; height: 40px; font-size: 12px; }
+  .letter, .show { width: 40px; height: 50px; font-size: 17px; }
+  .space         { width: 12px; }
+  .header        { font-size: 22px; }
+}

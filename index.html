@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<title>Word Breaker</title>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<link href="css/styles.css" rel="stylesheet">
+		<link href="css/animate.css" rel="stylesheet">
+		<!-- Bebas Neue for titles, Outfit for all body/UI text -->
+		<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+	</head>
+
+	<body>
+		<div class="main-container">
+
+			<!-- ══════════════════════════════════════════════════
+			     OVERLAY — shown at game start and after each round.
+			     JS switches class between 'start', 'win', 'lose'.
+			══════════════════════════════════════════════════ -->
+			<div id="overlay" class="start">
+
+				<!-- Drifting star field — pure CSS animation, no images -->
+				<div class="overlay-grid"></div>
+
+				<!-- Decorative L-bracket corners for a "terminal" feel -->
+				<span class="corner tl"></span>
+				<span class="corner tr"></span>
+				<span class="corner bl"></span>
+				<span class="corner br"></span>
+
+				<!-- Small violet pill badge above the main title -->
+				<p class="overlay-badge">✦ Word Game ✦</p>
+
+				<!-- Big splash title — Bebas Neue with gradient fill -->
+				<h2 class="title">WORD<br>BREAKER</h2>
+
+				<!-- Short tagline (hidden on win/lose screens via CSS) -->
+				<p class="overlay-tagline">Crack the phrase. Beat the clock.</p>
+
+				<!-- Win / lose message — JS writes text here after each round -->
+				<h1 id="game-over-message"></h1>
+
+				<!-- Start / Play Again button — JS listens for click -->
+				<button id="btn__reset">▶ &nbsp;Start Game</button>
+
+				<!-- Subtle instruction hint below the button -->
+				<p class="overlay-hint">Guess letters to reveal the hidden phrase</p>
+
+			</div>
+			<!-- end #overlay -->
+
+
+			<!-- ══════════════════════════════════════════════════
+			     BANNER — top bar shown during active gameplay.
+			     Logo on the left, hearts (lives) on the right.
+			══════════════════════════════════════════════════ -->
+			<div id="banner" class="section">
+				<!-- Gradient "WORD BREAKER" logo text -->
+				<h2 class="header">WORD BREAKER</h2>
+
+				<!-- Lives display — 5 hearts. JS swaps liveHeart ↔ lostHeart -->
+				<div id="scoreboard">
+					<ol>
+						<li class="tries"><img src="images/liveHeart.png" alt="Life" height="30" width="26"></li>
+						<li class="tries"><img src="images/liveHeart.png" alt="Life" height="30" width="26"></li>
+						<li class="tries"><img src="images/liveHeart.png" alt="Life" height="30" width="26"></li>
+						<li class="tries"><img src="images/liveHeart.png" alt="Life" height="30" width="26"></li>
+						<li class="tries"><img src="images/liveHeart.png" alt="Life" height="30" width="26"></li>
+					</ol>
+				</div>
+			</div>
+
+
+			<!-- ══════════════════════════════════════════════════
+			     HINT BAR — category and letter count hint.
+			     JS fills #category-label and #letter-count
+			     when a new phrase is loaded.
+			══════════════════════════════════════════════════ -->
+			<div id="hint-bar" class="section">
+				<span class="hint-label">Category: <strong id="category-label">—</strong></span>
+				<span class="hint-label">Letters: <strong id="letter-count">—</strong></span>
+			</div>
+
+
+			<!-- ══════════════════════════════════════════════════
+			     PROGRESS BAR — fills as letters are revealed.
+			     JS updates #progress-bar-inner width and #progress-pct.
+			══════════════════════════════════════════════════ -->
+			<div id="progress-section" class="section">
+				<div id="progress-bar-outer">
+					<div id="progress-bar-inner"></div>
+				</div>
+				<span id="progress-pct">0%</span>
+			</div>
+
+
+			<!-- ══════════════════════════════════════════════════
+			     PHRASE BOX — hidden letter tiles rendered here.
+			     Phrase.js builds the <li> elements inside the <ul>.
+			══════════════════════════════════════════════════ -->
+			<div id="phrase" class="section">
+				<ul></ul>
+			</div>
+
+
+			<!-- ══════════════════════════════════════════════════
+			     KEYBOARD — on-screen QWERTY letter buttons.
+			     Clicking a key calls game.handleInteraction(button).
+			     JS also adds .chosen (correct) or .wrong (incorrect).
+			══════════════════════════════════════════════════ -->
+			<div id="qwerty" class="section">
+				<div class="keyrow">
+					<button class="key">q</button><button class="key">w</button>
+					<button class="key">e</button><button class="key">r</button>
+					<button class="key">t</button><button class="key">y</button>
+					<button class="key">u</button><button class="key">i</button>
+					<button class="key">o</button><button class="key">p</button>
+				</div>
+				<div class="keyrow">
+					<button class="key">a</button><button class="key">s</button>
+					<button class="key">d</button><button class="key">f</button>
+					<button class="key">g</button><button class="key">h</button>
+					<button class="key">j</button><button class="key">k</button>
+					<button class="key">l</button>
+				</div>
+				<div class="keyrow">
+					<button class="key">z</button><button class="key">x</button>
+					<button class="key">c</button><button class="key">v</button>
+					<button class="key">b</button><button class="key">n</button>
+					<button class="key">m</button>
+				</div>
+			</div>
+
+		</div><!-- end .main-container -->
+
+	</body>
+
+	<!-- Phrase.js must load before Game.js (Game creates Phrase objects).
+	     app.js loads last — it wires up all the event listeners. -->
+	<script type="text/javascript" src="js/Phrase.js"></script>
+	<script type="text/javascript" src="js/Game.js"></script>
+	<script type="text/javascript" src="js/app.js"></script>
+</html>
